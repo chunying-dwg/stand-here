@@ -45,7 +45,7 @@ import { RatioIcon } from "./ratio-icon"
 import { ShotPicker } from "./shot-picker"
 import { TorchButton } from "./torch-button"
 import { useCameraPose } from "./use-camera-pose"
-import { useDepthEstimator } from "../depth/depth-estimator"
+import type { DepthEstimator } from "../depth/depth-estimator"
 import { useSegmenter } from "../segment/segment-estimator"
 import { usePersonDetector } from "../detector/person-detector"
 import { usePhotoCapture } from "./use-photo-capture"
@@ -88,7 +88,12 @@ function ratioOptions(orientation: Orientation): readonly MenuOption<RatioChoice
   }))
 }
 
-export function CameraScreen() {
+type Props = {
+  /** Bộ ước lượng độ sâu do App giữ (để WebView của nó tải từ lúc mở app). */
+  readonly depth: DepthEstimator
+}
+
+export function CameraScreen({ depth }: Props) {
   const cameraRef = useRef<CameraView>(null)
   const insets = useSafeAreaInsets()
   const [size, setSize] = useState<Size | null>(null)
@@ -109,10 +114,6 @@ export function CameraScreen() {
   const [picking, setPicking] = useState(false)
   const [pickError, setPickError] = useState<string | null>(null)
   const nextBackgroundId = useRef(0)
-  // Ba mô hình (WebView ẩn) chỉ được bật SAU KHI camera sẵn sàng lần đầu (hoặc ngay khi chọn ảnh nền), rồi giữ bật: vào chế độ ảnh nền thì camera gỡ ra (`ready` về false)
-  // nhưng mô hình KHÔNG được tắt theo, nếu không mỗi lần đổi chế độ lại nạp lại vài chục MB.
-  const [modelsLatched, setModelsLatched] = useState(false)
-  if (!modelsLatched && (ready || background !== null)) setModelsLatched(true)
   const { zoom, zoomRef, setZoom } = useZoom()
   const pinch = useRef(new PinchTracker()).current
   // Vùng khung ảnh theo tỉ lệ đã chọn: engine chỉ chấm phần này, lưới và khung gợi ý nằm trong nó, ảnh lưu cắt theo nó.
@@ -121,14 +122,15 @@ export function CameraScreen() {
   const orientation: Orientation = layout?.orientation ?? "portrait"
   const landscape = orientation === "landscape"
   const { poseRef } = useCameraPose(orientation)
-  // Nhận diện người được chụp (WebView ẩn + WASM, chỉ trên điện thoại): để engine không né chính người đó như một vật cản.
-  const modelsEnabled = modelsLatched && layout !== null
+  // Mô hình nằm sẵn trong app (không tải mạng) nên nạp NGAY khi màn hình camera dựng lên, song song với lúc camera khởi động và lúc người dùng ngắm cảnh:
+  // tới khi vòng chụp có ảnh đầu tiên thì mô hình thường đã xong. Trước đây (WebView) phải đợi camera sẵn sàng mới bật vì mỗi lần nạp là vài chục MB qua mạng.
+  // Không bao giờ tắt lại: đổi sang chế độ ảnh nền rồi quay về không được nạp lại.
+  const modelsEnabled = true
+  // Nhận diện người được chụp (native, chỉ trên điện thoại): để engine không né chính người đó như một vật cản.
   const detector = usePersonDetector(modelsEnabled)
-  // Ước lượng độ sâu (WebView ẩn thứ hai + WASM, chỉ trên điện thoại): cho engine biết vật nào gần hơn chân người (che người) và nền có xa hơn không.
-  const depth = useDepthEstimator(modelsEnabled)
-  // Phân vùng ảnh (WebView ẩn thứ ba + LiteRT.js, chỉ trên điện thoại): cho engine biết chỗ nào là nước / cây / đường để chân không đặt xuống nước. Mô hình nhẹ (3,9 MB).
+  // Phân vùng ảnh (native, chỉ trên điện thoại): cho engine biết chỗ nào là nước / cây / đường để chân không đặt xuống nước. Mô hình nhẹ (3,9 MB).
   const segmenter = useSegmenter(modelsEnabled)
-  // Xuống nền (hoặc đang chuyển ứng dụng) thì dừng vòng chụp: camera không dùng được nữa, thử lại mỗi 400 ms chỉ tốn pin. Ba WebView giữ nguyên để khỏi nạp lại mô hình.
+  // Xuống nền (hoặc đang chuyển ứng dụng) thì dừng vòng chụp: camera không dùng được nữa, thử lại mỗi 400 ms chỉ tốn pin. Mô hình giữ nguyên trong bộ nhớ để khỏi nạp lại.
   const appActive = useAppActive()
   const { result, error, fit } = useSuggestionLoop(
     cameraRef,
@@ -234,7 +236,7 @@ export function CameraScreen() {
   // Nút mở bố cục: giữa PHẦN BA BÊN TRÁI của màn hình (giữa mép trái và đường lưới dọc đầu tiên), ở cả hai hướng.
   const layoutToggleLeft = leftThirdOffset(size?.w ?? 0, LAYOUT_TOGGLE_SIZE, sidePadLeft)
 
-  // Chế độ ảnh nền: thay toàn bộ giao diện camera. Ba WebView mô hình vẫn phải nằm trong cây (không gỡ, xem `modelsLatched`).
+  // Chế độ ảnh nền: thay toàn bộ giao diện camera. Mô hình đã nạp vẫn được giữ (hook không bị gỡ), nên quay lại camera không phải nạp lại.
   if (background !== null && size !== null) {
     return (
       <View style={styles.root} onLayout={handleLayout}>
@@ -252,7 +254,6 @@ export function CameraScreen() {
           onClose={() => setBackground(null)}
         />
         {detector.element}
-        {depth.element}
         {segmenter.element}
       </View>
     )
@@ -307,7 +308,6 @@ export function CameraScreen() {
         style={[styles.flash, { opacity: flash }]}
       />
       {detector.element}
-      {depth.element}
       {segmenter.element}
 
       <View

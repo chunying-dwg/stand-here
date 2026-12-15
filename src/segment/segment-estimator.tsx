@@ -5,6 +5,7 @@
 import { type ReactElement, useCallback, useRef } from "react"
 import type { ModelSource } from "react-native-fast-tflite"
 import type { LabelGrid } from "../engine"
+import { memoizeLoader } from "../native/memoize-loader"
 import { SingleFlight } from "../native/single-flight"
 import { type NativeModelStatus, useNativeModel } from "../native/use-native-model"
 import { describeModelProblem, type SegmentModel, segmentJpeg } from "./native-segmenter"
@@ -33,7 +34,7 @@ export const SEGMENT_TIMEOUT_MS = 15000
 /** Mô hình nằm trong gói app. `tflite` phải có trong `assetExts` của metro.config.cjs. */
 const MODEL_ASSET: ModelSource = require("../../assets/models/deeplabv3-ade20k32-int8.tflite")
 
-async function loadSegmentModel(): Promise<SegmentModel> {
+async function loadSegmentModelOnce(): Promise<SegmentModel> {
   // Nạp muộn: mô-đun native chỉ được động tới khi thật sự cần (không bao giờ trên web).
   const { loadTensorflowModel } =
     require("react-native-fast-tflite") as typeof import("react-native-fast-tflite")
@@ -43,8 +44,11 @@ async function loadSegmentModel(): Promise<SegmentModel> {
   return model
 }
 
+/** Nạp đúng một lần cho cả app: `preloadModels()` lúc mở app và hook ở màn hình camera dùng chung. */
+export const preloadSegmentModel = memoizeLoader(loadSegmentModelOnce)
+
 export function useSegmenter(enabled: boolean): Segmenter {
-  const { status, error, modelRef } = useNativeModel(enabled, loadSegmentModel)
+  const { status, error, modelRef } = useNativeModel(enabled, preloadSegmentModel)
   const flightRef = useRef(
     new SingleFlight(SEGMENT_TIMEOUT_MS, "Phân vùng ảnh quá hạn", "Bộ phân vùng đang bận")
   )

@@ -94,7 +94,7 @@ export function backgroundNotes({
     notes.push({
       kind: "info",
       testID: "background-depth-missing",
-      text: `Chưa ước lượng được độ xa gần: khung vẫn đứng trên đất đã nhận ra, nhưng cỡ khung theo khoảng cách có thể kém chính xác.${detailOf(models.depth)}`,
+      text: `Chưa ước lượng được độ xa gần (lần đầu cần mạng để tải mô hình): khung vẫn đứng trên đất đã nhận ra, nhưng cỡ khung theo khoảng cách có thể kém chính xác.${detailOf(models.depth)}`,
     })
   if (noStandingPlace)
     notes.push({

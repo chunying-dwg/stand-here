@@ -30,11 +30,11 @@ export const ESTIMATE_TIMEOUT_MS = 20000
 export const STUCK_AFTER_MS = 40000
 
 /**
- * Độ sâu TẠM TẮT: mô hình phải tải ~42 MB qua mạng lúc chạy (WebView + WASM), mà app đã chuyển sang mô hình đóng gói sẵn, không dùng mạng.
- * Tắt thì không dựng WebView nào, trạng thái là "unsupported" (như trên web) và khung vẫn vẽ trên đất do bộ phân vùng nhận ra, chỉ kém chính xác về cỡ theo khoảng cách.
- * Bật lại khi có đường chạy native cho mô hình độ sâu (xem docs/DESIGN.md).
+ * Độ sâu chạy như bản gốc: Depth Anything V2 trong WebView ẩn (WASM), mô hình ~42 MB tải qua mạng lần đầu (WebView giữ cache cho các lần sau, chưa kiểm trên điện thoại).
+ * Khác với hai mô hình kia (native, đóng gói sẵn), đây là phần DUY NHẤT của app còn cần mạng. Tắt (false) thì không dựng WebView nào, trạng thái là "unsupported"
+ * và khung vẫn vẽ trên đất do bộ phân vùng nhận ra, chỉ kém chính xác về cỡ theo khoảng cách. Hook được gọi ở App.tsx để tải NGAY khi mở app.
  */
-export const DEPTH_ENABLED = false
+export const DEPTH_ENABLED = true
 /** Chỉ cho WebView ở lại đúng trang của mình: mã trong trang (tải từ CDN) không được điều hướng đi nơi khác để mang dữ liệu theo. CSP không chặn được điều hướng. */
 function onlyOwnPage(request: { readonly url: string }): boolean {
   return request.url === "about:blank" || request.url.startsWith(PAGE_BASE_URL)

@@ -4,6 +4,7 @@
 
 import { type ReactElement, useCallback, useRef } from "react"
 import type { ModelSource } from "react-native-fast-tflite"
+import { memoizeLoader } from "../native/memoize-loader"
 import { SingleFlight } from "../native/single-flight"
 import { type NativeModelStatus, useNativeModel } from "../native/use-native-model"
 import { describeDetectorProblem, type DetectorModel, detectJpeg } from "./native-detector"
@@ -29,7 +30,7 @@ export const DETECT_TIMEOUT_MS = 8000
 /** Mô hình nằm trong gói app. `tflite` phải có trong `assetExts` của metro.config.cjs. */
 const MODEL_ASSET: ModelSource = require("../../assets/models/efficientdet-lite0-person-int8.tflite")
 
-async function loadDetectorModel(): Promise<DetectorModel> {
+async function loadDetectorModelOnce(): Promise<DetectorModel> {
   // Nạp muộn: mô-đun native chỉ được động tới khi thật sự cần (không bao giờ trên web).
   const { loadTensorflowModel } =
     require("react-native-fast-tflite") as typeof import("react-native-fast-tflite")
@@ -39,8 +40,11 @@ async function loadDetectorModel(): Promise<DetectorModel> {
   return model
 }
 
+/** Nạp đúng một lần cho cả app: `preloadModels()` lúc mở app và hook ở màn hình camera dùng chung. */
+export const preloadDetectorModel = memoizeLoader(loadDetectorModelOnce)
+
 export function usePersonDetector(enabled: boolean): PersonDetector {
-  const { status, error, modelRef } = useNativeModel(enabled, loadDetectorModel)
+  const { status, error, modelRef } = useNativeModel(enabled, preloadDetectorModel)
   const flightRef = useRef(
     new SingleFlight(DETECT_TIMEOUT_MS, "Nhận diện quá hạn", "Bộ nhận diện đang bận")
   )

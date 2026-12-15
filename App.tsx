@@ -1,11 +1,19 @@
+import { useEffect } from "react"
 import { useCameraPermissions } from "expo-camera"
 import { StatusBar } from "expo-status-bar"
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
+import { useDepthEstimator } from "./src/depth/depth-estimator"
+import { preloadModels } from "./src/native/preload-models"
 import { CameraScreen } from "./src/screens/camera-screen"
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions()
+  // Nạp mô hình ngay khi mở app, song song với lúc hỏi quyền camera (xem preload-models.ts).
+  useEffect(() => preloadModels(), [])
+  // Độ sâu là WebView ẩn nên phải có phần tử trong cây để tải: đặt ở gốc App (không phải trong màn hình camera) thì nó bắt đầu tải ngay khi mở app,
+  // chạy song song với lúc hỏi quyền camera, và không bị gỡ khi đổi giữa chế độ camera và ảnh nền.
+  const depth = useDepthEstimator(true)
 
   let body: React.ReactNode
   if (permission === null) {
@@ -39,7 +47,8 @@ export default function App() {
     <SafeAreaProvider>
       <View style={styles.root}>
         <StatusBar style="light" />
-        {body === null ? <CameraScreen /> : <View style={styles.center}>{body}</View>}
+        {depth.element}
+        {body === null ? <CameraScreen depth={depth} /> : <View style={styles.center}>{body}</View>}
       </View>
     </SafeAreaProvider>
   )
