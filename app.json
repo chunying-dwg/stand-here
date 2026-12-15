@@ -3,8 +3,13 @@
     "name": "StandHere",
     "slug": "stand-here",
     "version": "0.1.0",
+    "icon": "./assets/icon.png",
     "orientation": "default",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "plugins": [
       "expo-status-bar",
       [
@@ -36,11 +41,16 @@
         {
           "motionPermission": false
         }
-      ]
+      ],
+      "react-native-fast-tflite"
     ],
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.example.standhere"
+      "bundleIdentifier": "com.chunying.standhere",
+      "buildNumber": "3",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.example.standhere",
@@ -49,7 +59,9 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
       ],
-      "permissions": ["android.permission.CAMERA"]
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "bundler": "metro",

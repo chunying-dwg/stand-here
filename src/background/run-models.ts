@@ -17,6 +17,8 @@ export type ModelPort<T> = {
   readonly status: () => EstimatorStatus
   readonly isReady: () => boolean
   readonly run: (imageBase64: string, gridWidth: number, gridHeight: number) => Promise<T>
+  /** Lỗi gần nhất của lần nạp (chữ do trang WebView báo); null nếu không có. Để người dùng đọc được lý do khi mô hình không dùng được. */
+  readonly error?: () => string | null
 }
 
 export type UnavailableReason = "unsupported" | "failed" | "timeout"
@@ -24,7 +26,19 @@ export type UnavailableReason = "unsupported" | "failed" | "timeout"
 export type ModelOutcome<T> =
   | { readonly state: "pending" }
   | { readonly state: "done"; readonly grid: T }
-  | { readonly state: "unavailable"; readonly reason: UnavailableReason }
+  | {
+      readonly state: "unavailable"
+      readonly reason: UnavailableReason
+      /** Lỗi kỹ thuật cụ thể (nếu biết), chỉ để hiển thị cho người dùng và người sửa lỗi. */
+      readonly detail?: string
+    }
+
+function unavailable(
+  reason: UnavailableReason,
+  detail: string | null | undefined
+): ModelOutcome<never> {
+  return detail ? { state: "unavailable", reason, detail } : { state: "unavailable", reason }
+}
 
 export type BackgroundModelOutcomes = {
   readonly depth: ModelOutcome<ClosenessGrid>
@@ -44,6 +58,15 @@ export function modelsSettled({ depth, labels }: BackgroundModelOutcomes): boole
   return depth.state !== "pending" && labels.state !== "pending"
 }
 
+/** Thời gian thật (ms) của một mô hình trên máy này, để đọc ra khi chẩn đoán: chờ nạp (lần đầu gồm cả tải qua mạng) và chạy một lần (gồm cả chuyển ảnh sang WebView và nhận lưới về). */
+export type ModelTiming = {
+  readonly waitMs: number
+  /** null khi mô hình chưa kịp chạy lần nào (hết hạn lúc còn đang nạp). */
+  readonly runMs: number | null
+}
+
+export type ModelName = "depth" | "labels"
+
 export type BackgroundPorts = {
   readonly depth: ModelPort<ClosenessGrid>
   readonly segment: ModelPort<LabelGrid>
@@ -56,6 +79,8 @@ export type RunOptions = {
   /** Để test chạy không phải đợi thật. */
   readonly now?: () => number
   readonly sleep?: (ms: number) => Promise<void>
+  /** Gọi một lần cho mỗi mô hình có kết quả cuối (xong, hết hạn hoặc lỗi), trừ khi đã hủy hoặc chạy trên web. */
+  readonly onTiming?: (model: ModelName, timing: ModelTiming) => void
 }
 
 export const DEFAULT_WAIT_MS = 90_000
@@ -73,9 +98,11 @@ async function runModel<T>(
     pollMs = DEFAULT_POLL_MS,
     now = Date.now,
     sleep = realSleep,
-  }: RunOptions
+  }: RunOptions,
+  report: (timing: ModelTiming) => void
 ): Promise<ModelOutcome<T> | null> {
-  const deadline = now() + waitMs
+  const startedAt = now()
+  const deadline = startedAt + waitMs
   for (;;) {
     if (signal.aborted) return null
     const status = port.status()
@@ -83,15 +110,22 @@ async function runModel<T>(
     if (status === "unsupported") return { state: "unavailable", reason: "unsupported" }
     if (status === "ready" && port.isReady()) break
     // "failed" vẫn đợi: bộ ước lượng tự nạp lại sau lỗi (tăng dần thời gian chờ). Chỉ khi hết hạn mới nói là hỏng.
-    if (now() >= deadline)
-      return { state: "unavailable", reason: status === "failed" ? "failed" : "timeout" }
+    if (now() >= deadline) {
+      report({ waitMs: now() - startedAt, runMs: null })
+      return unavailable(status === "failed" ? "failed" : "timeout", port.error?.())
+    }
     await sleep(pollMs)
   }
+  const readyAt = now()
   try {
     const grid = await port.run(capture.detection.base64, capture.frame.width, capture.frame.height)
-    return signal.aborted ? null : { state: "done", grid }
-  } catch {
-    return signal.aborted ? null : { state: "unavailable", reason: "failed" }
+    if (signal.aborted) return null
+    report({ waitMs: readyAt - startedAt, runMs: now() - readyAt })
+    return { state: "done", grid }
+  } catch (error) {
+    if (signal.aborted) return null
+    report({ waitMs: readyAt - startedAt, runMs: now() - readyAt })
+    return unavailable("failed", error instanceof Error ? error.message : String(error))
   }
 }
 
@@ -106,11 +140,14 @@ export async function runBackgroundModels(
   onUpdate: (patch: Partial<BackgroundModelOutcomes>) => void,
   options: RunOptions = {}
 ): Promise<void> {
+  const reporter = (model: ModelName) => (timing: ModelTiming) => {
+    if (!signal.aborted) options.onTiming?.(model, timing)
+  }
   await Promise.all([
-    runModel(ports.depth, capture, signal, options).then((outcome) => {
+    runModel(ports.depth, capture, signal, options, reporter("depth")).then((outcome) => {
       if (outcome !== null && !signal.aborted) onUpdate({ depth: outcome })
     }),
-    runModel(ports.segment, capture, signal, options).then((outcome) => {
+    runModel(ports.segment, capture, signal, options, reporter("labels")).then((outcome) => {
       if (outcome !== null && !signal.aborted) onUpdate({ labels: outcome })
     }),
   ])

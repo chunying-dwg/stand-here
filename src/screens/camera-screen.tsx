@@ -341,13 +341,13 @@ export function CameraScreen() {
           )}
           {segmenter.status === "failed" && (
             <Text style={styles.error} testID="segment-error">
-              Chưa nhận ra nước / đường trong khung (lần đầu cần mạng để tải mô hình), gợi ý vẫn
+              Chưa nhận ra nước / đường trong khung, gợi ý vẫn
               chạy. ({segmenter.error})
             </Text>
           )}
           {detector.status === "failed" && (
             <Text style={styles.error} testID="detector-error">
-              Chưa nhận ra người trong khung (lần đầu cần mạng để tải bộ nhận diện), gợi ý vẫn chạy.
+              Chưa nhận ra người trong khung, gợi ý vẫn chạy.
               ({detector.error})
             </Text>
           )}

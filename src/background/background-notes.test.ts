@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { type BackgroundModelOutcomes, PENDING_MODELS } from "./run-models"
-import { backgroundNotes, MAX_TIP_NOTES, tipNotes } from "./background-notes"
+import { backgroundNotes, MAX_TIP_NOTES, timingsText, tipNotes } from "./background-notes"
 
 type Input = Parameters<typeof backgroundNotes>[0]
 /** Mặc định ảnh có chỗ đứng; từng test nói rõ khi nó khác. */
@@ -17,9 +17,9 @@ const ids = (notes: readonly { testID: string }[]) => notes.map((n) => n.testID)
 
 describe("backgroundNotes", () => {
   test("đang đọc ảnh: chỉ một dòng thông tin, chưa nói gì về mô hình", () => {
-    expect(ids(notesFor({ phase: "loading", error: null, models: PENDING_MODELS }))).toEqual(
-      ["background-loading"]
-    )
+    expect(ids(notesFor({ phase: "loading", error: null, models: PENDING_MODELS }))).toEqual([
+      "background-loading",
+    ])
   })
 
   test("đọc ảnh hỏng: nói thẳng là lỗi, kèm lý do và gợi ý chọn ảnh khác", () => {
@@ -72,6 +72,32 @@ describe("backgroundNotes", () => {
       expect(notes[0]?.text).toContain("chưa vẽ khung")
       expect(notes[0]?.text).toContain("đất hoặc sàn")
     }
+  })
+
+  test("có lỗi kỹ thuật cụ thể: ghi cuối dòng để người dùng đọc lại cho người sửa lỗi, và cắt ngắn nếu quá dài", () => {
+    const withDetail = (detail: string) =>
+      notesFor({
+        phase: "ready",
+        error: null,
+        models: {
+          depth: DONE_MODELS.depth,
+          labels: { state: "unavailable", reason: "failed", detail },
+        },
+      })[0]?.text ?? ""
+    expect(withDetail("mô hình sai mã băm")).toContain("[Chi tiết kỹ thuật: mô hình sai mã băm]")
+    const long = withDetail("x".repeat(500))
+    expect(long).toContain("…]")
+    expect(long.length).toBeLessThan(500)
+  })
+
+  test("không có lỗi cụ thể: dòng báo không có phần chi tiết", () => {
+    const text =
+      notesFor({
+        phase: "ready",
+        error: null,
+        models: { depth: DONE_MODELS.depth, labels: { state: "unavailable", reason: "failed" } },
+      })[0]?.text ?? ""
+    expect(text).not.toContain("Chi tiết kỹ thuật")
   })
 
   test("web (unsupported) không phải sự cố, nhưng không có khung thì phải nói vì sao", () => {
@@ -129,8 +155,14 @@ describe("backgroundNotes", () => {
   })
 
   test("đang đọc ảnh hoặc ảnh hỏng thì không báo chuyện chỗ đứng", () => {
-    expect(ids(notesFor({ phase: "loading", error: null, models: PENDING_MODELS, noStandingPlace: true }))).toEqual(["background-loading"])
-    expect(ids(notesFor({ phase: "failed", error: null, models: PENDING_MODELS, noStandingPlace: true }))).toEqual(["background-error"])
+    expect(
+      ids(
+        notesFor({ phase: "loading", error: null, models: PENDING_MODELS, noStandingPlace: true })
+      )
+    ).toEqual(["background-loading"])
+    expect(
+      ids(notesFor({ phase: "failed", error: null, models: PENDING_MODELS, noStandingPlace: true }))
+    ).toEqual(["background-error"])
   })
 })
 
@@ -150,5 +182,38 @@ describe("tipNotes", () => {
 
   test("không có lời khuyên thì không có dòng nào", () => {
     expect(tipNotes([])).toEqual([])
+  })
+})
+
+describe("số đo thời gian để chẩn đoán", () => {
+  test("không có số đo: không thêm dòng nào", () => {
+    const notes = notesFor({ phase: "ready", error: null, models: DONE_MODELS })
+    expect(ids(notes)).not.toContain("background-timings")
+    expect(ids(notesFor({ phase: "ready", error: null, models: DONE_MODELS, timings: {} }))).not.toContain(
+      "background-timings"
+    )
+  })
+
+  test("có số đo: một dòng thông tin, nói rõ chờ nạp và chạy theo giây (dấu phẩy thập phân)", () => {
+    const notes = notesFor({
+      phase: "ready",
+      error: null,
+      models: DONE_MODELS,
+      timings: { labels: { waitMs: 12300, runMs: 400 }, depth: { waitMs: 38000, runMs: 3100 } },
+    })
+    const note = notes.find((n) => n.testID === "background-timings")
+    expect(note?.kind).toBe("info")
+    expect(note?.text).toContain("phân vùng: chờ nạp 12,3 s, chạy 0,4 s")
+    expect(note?.text).toContain("độ sâu: chờ nạp 38,0 s, chạy 3,1 s")
+  })
+
+  test("mô hình chưa từng chạy được: nói đã chờ bao lâu, không in 'null'", () => {
+    const text = timingsText({ labels: { waitMs: 90000, runMs: null } })
+    expect(text).toBe("phân vùng: chưa chạy được, đã chờ 90,0 s")
+    expect(text).not.toContain("null")
+  })
+
+  test("chỉ có một mô hình báo: chỉ nói về mô hình đó", () => {
+    expect(timingsText({ depth: { waitMs: 1000, runMs: 200 } })).toBe("độ sâu: chờ nạp 1,0 s, chạy 0,2 s")
   })
 })

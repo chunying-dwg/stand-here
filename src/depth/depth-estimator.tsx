@@ -28,13 +28,20 @@ export type DepthEstimator = {
 export const ESTIMATE_TIMEOUT_MS = 20000
 /** Trang đã quá hạn mà im lặng thêm chừng này thì coi là treo và dựng lại WebView (giải phóng bộ nhớ của trang cũ). */
 export const STUCK_AFTER_MS = 40000
+
+/**
+ * Độ sâu TẠM TẮT: mô hình phải tải ~42 MB qua mạng lúc chạy (WebView + WASM), mà app đã chuyển sang mô hình đóng gói sẵn, không dùng mạng.
+ * Tắt thì không dựng WebView nào, trạng thái là "unsupported" (như trên web) và khung vẫn vẽ trên đất do bộ phân vùng nhận ra, chỉ kém chính xác về cỡ theo khoảng cách.
+ * Bật lại khi có đường chạy native cho mô hình độ sâu (xem docs/DESIGN.md).
+ */
+export const DEPTH_ENABLED = false
 /** Chỉ cho WebView ở lại đúng trang của mình: mã trong trang (tải từ CDN) không được điều hướng đi nơi khác để mang dữ liệu theo. CSP không chặn được điều hướng. */
 function onlyOwnPage(request: { readonly url: string }): boolean {
   return request.url === "about:blank" || request.url.startsWith(PAGE_BASE_URL)
 }
 
 export function useDepthEstimator(enabled: boolean): DepthEstimator {
-  const supported = Platform.OS !== "web"
+  const supported = DEPTH_ENABLED && Platform.OS !== "web"
   const active = enabled && supported
   // `WebView<object>` chứ không phải `WebView`: xem chú thích ở person-detector.tsx.
   const webRef = useRef<WebView<object> | null>(null)

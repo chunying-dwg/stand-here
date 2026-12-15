@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#17395a"/>
+      <stop offset="1" stop-color="#0b1c2e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- vòng "đứng đây" dưới chân -->
+  <ellipse cx="512" cy="722" rx="200" ry="48" fill="none" stroke="#ffb020" stroke-width="22"/>
+  <!-- người đứng -->
+  <circle cx="512" cy="340" r="62" fill="#ffffff"/>
+  <path d="M402,530 A110,110 0 0 1 622,530 V680 A38,38 0 0 1 546,680 V620 H478 V680 A38,38 0 0 1 402,680 Z" fill="#ffffff"/>
+  <!-- khung ngắm -->
+  <g fill="none" stroke="#ffb020" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150,300 V150 H300"/>
+    <path d="M724,150 H874 V300"/>
+    <path d="M150,724 V874 H300"/>
+    <path d="M724,874 H874 V724"/>
+  </g>
+</svg>
