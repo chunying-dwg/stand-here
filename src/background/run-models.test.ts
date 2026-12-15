@@ -194,8 +194,39 @@ describe("runBackgroundModels", () => {
       onUpdate,
       clock()
     )
-    expect(updates).toContainEqual({ depth: { state: "unavailable", reason: "failed" } })
+    // Lý do cụ thể (chữ của lỗi) đi kèm để giao diện cho người dùng đọc được.
+    expect(updates).toContainEqual({
+      depth: { state: "unavailable", reason: "failed", detail: "mô hình lỗi" },
+    })
     expect(updates).toContainEqual({ labels: { state: "done", grid: LABELS } })
+  })
+
+  test("hết hạn khi nạp hỏng: kèm lỗi gần nhất của bộ ước lượng để biết vì sao", async () => {
+    const { updates, onUpdate } = collect()
+    const failing = { ...port(LABELS, ["failed"]), error: () => "WebView lỗi: net::ERR_X" }
+    await runBackgroundModels(
+      capture,
+      { depth: port(DEPTH, ["ready"]), segment: failing },
+      new AbortController().signal,
+      onUpdate,
+      { ...clock(), waitMs: 500 }
+    )
+    expect(updates).toContainEqual({
+      labels: { state: "unavailable", reason: "failed", detail: "WebView lỗi: net::ERR_X" },
+    })
+  })
+
+  test("không có lỗi nào được báo: kết quả không có trường detail", async () => {
+    const { updates, onUpdate } = collect()
+    const silent = { ...port(LABELS, ["loading"]), error: () => null }
+    await runBackgroundModels(
+      capture,
+      { depth: port(DEPTH, ["ready"]), segment: silent },
+      new AbortController().signal,
+      onUpdate,
+      { ...clock(), waitMs: 500 }
+    )
+    expect(updates).toContainEqual({ labels: { state: "unavailable", reason: "timeout" } })
   })
 
   test("hủy trước khi mô hình sẵn sàng: không báo gì cả, không gọi mô hình", async () => {
@@ -268,5 +299,109 @@ describe("modelsSettled", () => {
     expect(
       modelsSettled({ depth: done.depth, labels: { state: "unavailable", reason: "timeout" } })
     ).toBe(true)
+  })
+})
+
+describe("runBackgroundModels: số đo thời gian", () => {
+  /** Cổng giả mà mỗi lần chạy tốn `runMs` trên đồng hồ giả (hoặc ném lỗi sau chừng đó). */
+  function timedPort<T>(
+    grid: T,
+    c: ReturnType<typeof clock>,
+    options: { statuses?: EstimatorStatus[]; runMs?: number; reject?: boolean } = {}
+  ): ModelPort<T> {
+    const statuses = options.statuses ?? ["ready"]
+    let asked = 0
+    return {
+      status: () => statuses[Math.min(asked++, statuses.length - 1)] as EstimatorStatus,
+      isReady: () => true,
+      run: async () => {
+        await c.sleep(options.runMs ?? 0)
+        if (options.reject === true) throw new Error("mô hình lỗi")
+        return grid
+      },
+    }
+  }
+
+  function timings() {
+    const seen: [string, { waitMs: number; runMs: number | null }][] = []
+    return { seen, onTiming: (m: string, t: { waitMs: number; runMs: number | null }) => seen.push([m, t]) }
+  }
+
+  test("báo thời gian chờ nạp và thời gian chạy riêng cho từng mô hình", async () => {
+    const c = clock()
+    const { seen, onTiming } = timings()
+    await runBackgroundModels(
+      capture,
+      {
+        depth: timedPort(DEPTH, c, { statuses: ["loading", "loading", "ready"], runMs: 40 }),
+        segment: timedPort(LABELS, c, { runMs: 10 }),
+      },
+      new AbortController().signal,
+      () => undefined,
+      { ...c, pollMs: 100, onTiming }
+    )
+    const byModel = Object.fromEntries(seen)
+    // Hai mô hình dùng chung một đồng hồ giả nên chỉ kiểm phần của mô hình phân vùng (không đợi) và thứ tự đợi / chạy của mô hình độ sâu.
+    expect(byModel.labels?.runMs).toBeGreaterThanOrEqual(10)
+    expect(byModel.depth?.waitMs).toBeGreaterThanOrEqual(200)
+    expect(byModel.depth?.runMs).toBeGreaterThanOrEqual(40)
+    expect(seen).toHaveLength(2)
+  })
+
+  test("hết hạn khi còn đang nạp: có số đo, chưa từng chạy (runMs là null)", async () => {
+    const c = clock()
+    const { seen, onTiming } = timings()
+    await runBackgroundModels(
+      capture,
+      { depth: timedPort(DEPTH, c, { statuses: ["loading"] }), segment: timedPort(LABELS, c) },
+      new AbortController().signal,
+      () => undefined,
+      { ...c, pollMs: 100, waitMs: 500, onTiming }
+    )
+    const depth = seen.find(([model]) => model === "depth")?.[1]
+    expect(depth?.runMs).toBeNull()
+    expect(depth?.waitMs).toBeGreaterThanOrEqual(500)
+  })
+
+  test("mô hình ném lỗi lúc chạy: vẫn báo số đo (có runMs) để biết nó chết sau bao lâu", async () => {
+    const c = clock()
+    const { seen, onTiming } = timings()
+    await runBackgroundModels(
+      capture,
+      { depth: timedPort(DEPTH, c, { runMs: 30, reject: true }), segment: timedPort(LABELS, c) },
+      new AbortController().signal,
+      () => undefined,
+      { ...c, onTiming }
+    )
+    const depth = seen.find(([model]) => model === "depth")?.[1]
+    expect(depth?.runMs).toBeGreaterThanOrEqual(30)
+  })
+
+  test("đã hủy: không báo số đo nào", async () => {
+    const c = clock()
+    const { seen, onTiming } = timings()
+    const controller = new AbortController()
+    controller.abort()
+    await runBackgroundModels(
+      capture,
+      { depth: timedPort(DEPTH, c), segment: timedPort(LABELS, c) },
+      controller.signal,
+      () => undefined,
+      { ...c, onTiming }
+    )
+    expect(seen).toEqual([])
+  })
+
+  test("trên web (không hỗ trợ): không có số đo để báo", async () => {
+    const c = clock()
+    const { seen, onTiming } = timings()
+    await runBackgroundModels(
+      capture,
+      { depth: timedPort(DEPTH, c, { statuses: ["unsupported"] }), segment: timedPort(LABELS, c, { statuses: ["unsupported"] }) },
+      new AbortController().signal,
+      () => undefined,
+      { ...c, onTiming }
+    )
+    expect(seen).toEqual([])
   })
 })

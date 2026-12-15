@@ -19,10 +19,15 @@ import type { PickedImage } from "./pick-background"
 import {
   type BackgroundModelOutcomes,
   type BackgroundPorts,
+  type ModelName,
+  type ModelTiming,
   modelsSettled,
   PENDING_MODELS,
   runBackgroundModels,
 } from "./run-models"
+
+/** Thời gian thật của từng mô hình (chỉ để chẩn đoán trên màn hình); mô hình chưa có kết quả cuối thì chưa có mục. */
+export type BackgroundTimings = Partial<Record<ModelName, ModelTiming>>
 
 /** Ảnh nền đang dùng. `id` tăng mỗi lần chọn: chọn lại đúng ảnh cũ vẫn là một lần phân tích mới. */
 export type BackgroundSource = PickedImage & { readonly id: number }
@@ -30,8 +35,8 @@ export type BackgroundSource = PickedImage & { readonly id: number }
 export type BackgroundSettings = {
   readonly shot: ShotStyle
   readonly rule: RuleStyle
-  readonly depth: Pick<DepthEstimator, "status" | "estimate" | "isReady">
-  readonly segmenter: Pick<Segmenter, "status" | "segment" | "isReady">
+  readonly depth: Pick<DepthEstimator, "status" | "estimate" | "isReady" | "error">
+  readonly segmenter: Pick<Segmenter, "status" | "segment" | "isReady" | "error">
 }
 
 export type BackgroundState = {
@@ -48,6 +53,7 @@ export type BackgroundState = {
   /** Ảnh không có chỗ nào đứng được: khung chỉ để tham khảo (xem hasNoStandingPlace). */
   readonly noStandingPlace: boolean
   readonly models: BackgroundModelOutcomes
+  readonly timings: BackgroundTimings
 }
 
 type Loaded = { readonly id: number; readonly capture: ImageCapture }
@@ -60,6 +66,7 @@ export function useBackgroundAnalysis(
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [failed, setFailed] = useState<Failed | null>(null)
   const [models, setModels] = useState<BackgroundModelOutcomes>(PENDING_MODELS)
+  const [timings, setTimings] = useState<BackgroundTimings>({})
 
   // Trạng thái và hàm của hai bộ ước lượng đổi theo thời gian (đang nạp → sẵn sàng): cổng đọc giá trị mới nhất qua ref nên hiệu ứng chạy mô hình không phải dựng lại.
   const latest = useRef({ depth, segmenter })
@@ -69,11 +76,13 @@ export function useBackgroundAnalysis(
       status: () => latest.current.depth.status,
       isReady: () => latest.current.depth.isReady(),
       run: (base64, width, height) => latest.current.depth.estimate(base64, width, height),
+      error: () => latest.current.depth.error,
     },
     segment: {
       status: () => latest.current.segmenter.status,
       isReady: () => latest.current.segmenter.isReady(),
       run: (base64, width, height) => latest.current.segmenter.segment(base64, width, height),
+      error: () => latest.current.segmenter.error,
     },
   }).current
 
@@ -103,8 +112,13 @@ export function useBackgroundAnalysis(
     if (loaded === null) return
     const controller = new AbortController()
     setModels(PENDING_MODELS)
-    void runBackgroundModels(loaded.capture, ports, controller.signal, (patch) =>
-      setModels((previous) => ({ ...previous, ...patch }))
+    setTimings({})
+    void runBackgroundModels(
+      loaded.capture,
+      ports,
+      controller.signal,
+      (patch) => setModels((previous) => ({ ...previous, ...patch })),
+      { onTiming: (model, timing) => setTimings((previous) => ({ ...previous, [model]: timing })) }
     )
     return () => controller.abort()
   }, [loaded, ports])
@@ -130,7 +144,10 @@ export function useBackgroundAnalysis(
   }, [loaded, grids, shot, rule])
 
   const tips = useMemo(
-    () => (best === null ? [] : layoutTips({ suggestion: best, rect: best.rect, pose: null, rule, shot })),
+    () =>
+      best === null
+        ? []
+        : layoutTips({ suggestion: best, rect: best.rect, pose: null, rule, shot }),
     [best, rule, shot]
   )
 
@@ -157,10 +174,11 @@ export function useBackgroundAnalysis(
       current === null ? null : current.capture.detection.width / current.capture.detection.height,
     // Chỗ đứng phải là mặt đất hay sàn. Mô hình còn chạy, hoặc nhãn phân vùng không có (không tải được, web) thì chưa biết đất nằm đâu:
     // không vẽ khung thay vì đoán (khung đoán bằng ánh sáng hay nằm trên trời). Dòng báo nói đang đợi hoặc vì sao chưa có.
-    rect: shown ? best?.rect ?? null : null,
-    guide: shown ? best?.guide ?? null : null,
+    rect: shown ? (best?.rect ?? null) : null,
+    guide: shown ? (best?.guide ?? null) : null,
     tips: shown ? tips : [],
     noStandingPlace: current !== null && noStandingPlace,
     models,
+    timings,
   }
 }
