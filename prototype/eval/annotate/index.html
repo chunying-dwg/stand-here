@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StandHere · Gán nhãn</title>
+<style>
+  :root { color-scheme: dark; --bg:#14161a; --panel:#1d2026; --line:#323744; --text:#e8eaf0; --muted:#9aa3b2; --good:#28c85a; --bad:#e63c3c; --accent:#2de2e6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 system-ui, sans-serif; }
+  header { display:flex; gap:16px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:15px; margin:0; font-weight:600; }
+  #progress { color:var(--muted); }
+  #dots { display:flex; flex-wrap:wrap; gap:3px; padding:8px 16px; border-bottom:1px solid var(--line); }
+  #dots button { width:14px; height:14px; border-radius:3px; border:1px solid var(--line); background:#2a2f39; padding:0; cursor:pointer; }
+  #dots button.done { background:var(--good); } #dots button.part { background:#e0a030; } #dots button.skip { background:#6b7280; }
+  #dots button.cur { outline:2px solid var(--accent); outline-offset:1px; }
+  main { display:flex; gap:20px; padding:16px; align-items:flex-start; justify-content:center; flex-wrap:wrap; }
+  #stage { position:relative; }
+  canvas { display:block; background:#000; border-radius:6px; cursor:crosshair; touch-action:none; height:min(78vh, 800px); width:auto; aspect-ratio:3/4; }
+  aside { width:340px; max-width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  aside h2 { margin:0; font-size:14px; }
+  #meta { color:var(--muted); font-size:12px; }
+  .help { color:var(--muted); font-size:12.5px; } .help b.g { color:var(--good); } .help b.b { color:var(--bad); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  button.btn { background:#2a2f39; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; }
+  button.btn:hover { background:#343a47; }
+  button.mode[aria-pressed="true"].good { background:#173f26; border-color:var(--good); }
+  button.mode[aria-pressed="true"].bad { background:#451d1d; border-color:var(--bad); }
+  label.chk { display:flex; gap:8px; align-items:center; cursor:pointer; }
+  textarea { width:100%; min-height:54px; background:#14161a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px; font:inherit; resize:vertical; }
+  #boxes { display:flex; flex-direction:column; gap:4px; max-height:140px; overflow:auto; }
+  #boxes .item { display:flex; justify-content:space-between; align-items:center; font-size:12.5px; padding:3px 6px; border-radius:4px; background:#14161a; }
+  #boxes .item.g { border-left:3px solid var(--good); } #boxes .item.b { border-left:3px solid var(--bad); }
+  #boxes .item.sel { outline:1px solid var(--accent); }
+  #status { font-size:12px; color:var(--muted); min-height:18px; } #status.err { color:#ff8a8a; }
+  #who { background:#14161a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:5px 8px; width:160px; font:inherit; }
+  dialog { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:20px; max-width:460px; }
+  dialog::backdrop { background:rgba(0,0,0,.6); } dialog input { width:100%; margin:10px 0; background:#14161a; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  kbd { background:#2a2f39; border:1px solid var(--line); border-radius:4px; padding:0 4px; font-size:11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>StandHere · Gán nhãn chỗ đứng</h1>
+  <span id="progress"></span>
+  <span style="flex:1"></span>
+  <label>Người gán: <input id="who" readonly></label>
+</header>
+<div id="dots" aria-label="Tiến độ từng ảnh"></div>
+<main>
+  <div id="stage"><canvas id="c" width="480" height="640" aria-label="Ảnh cần gán nhãn"></canvas></div>
+  <aside>
+    <h2 id="title">Đang tải…</h2>
+    <div id="meta"></div>
+    <div class="help">
+      Hình dung bạn sắp chụp một người đứng trong cảnh này (cả người, từ đầu đến chân).<br>
+      <b class="g">Tốt</b>: kéo chuột vẽ vùng mà đứng đó thì ảnh đẹp. Vẽ cả đoạn được phép đứng, không cần vừa khít một người.<br>
+      <b class="b">Xấu</b>: vẽ vùng KHÔNG nên đứng (đè lên cột, cửa, vùng chói, vật cản).<br>
+      Cảnh không có chỗ nào đẹp: tick ô bên dưới. Ảnh không dùng được: tick "Loại ảnh này".
+    </div>
+    <div class="row">
+      <button class="btn mode good" id="mode-good" aria-pressed="true">Tốt <kbd>G</kbd></button>
+      <button class="btn mode bad" id="mode-bad" aria-pressed="false">Xấu <kbd>B</kbd></button>
+      <button class="btn" id="undo">Hoàn tác <kbd>Z</kbd></button>
+    </div>
+    <label class="chk"><input type="checkbox" id="none"> Không có chỗ nào đẹp <kbd>N</kbd></label>
+    <label class="chk"><input type="checkbox" id="exclude"> Loại ảnh này <kbd>X</kbd></label>
+    <label class="chk"><input type="checkbox" id="ghost"> Hiện khung cỡ người theo chuột <kbd>P</kbd></label>
+    <div id="boxes"></div>
+    <textarea id="note" placeholder="Ghi chú (tùy chọn): vì sao chỗ này xấu, vì sao không có chỗ đẹp…" maxlength="500"></textarea>
+    <div class="row">
+      <button class="btn" id="prev">← Trước</button>
+      <button class="btn" id="next">Sau →</button>
+      <button class="btn" id="jump">Chưa xong kế tiếp <kbd>J</kbd></button>
+    </div>
+    <div id="status" role="status"></div>
+    <div class="help">Phím: <kbd>Del</kbd> xóa vùng đang chọn · nhấp vào vùng để chọn · <kbd>←</kbd><kbd>→</kbd> chuyển ảnh. Công cụ <b>không hiện gợi ý của máy</b> để bạn không bị ảnh hưởng.</div>
+  </aside>
+</main>
+<dialog id="login">
+  <form method="dialog" id="login-form">
+    <b>Bạn là ai?</b>
+    <div class="help">Tên dùng để đặt tên tệp nhãn (data/labels/&lt;tên&gt;.json). Mỗi người gán một tên riêng để đo độ đồng thuận.</div>
+    <input id="login-name" placeholder="ví dụ: An" maxlength="40" autocomplete="off">
+    <div id="login-err" class="help" style="color:#ff8a8a"></div>
+    <button class="btn" id="login-ok" type="submit">Bắt đầu</button>
+  </form>
+</dialog>
+<script type="module" src="/main.js"></script>
+</body>
+</html>

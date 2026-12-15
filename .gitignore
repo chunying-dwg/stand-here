@@ -1,0 +1,21 @@
+node_modules/
+web-demo/dist/
+*.log
+.DS_Store
+dist/
+.expo/
+prototype/node_modules/
+prototype/.cache/
+prototype/out/
+prototype/images/
+prototype/models/
+prototype/eval/data/frames/
+prototype/eval/data/cache/
+prototype/eval/data/**/*.tmp
+
+# Ảnh tải về từ Wikimedia Commons chỉ dùng để đánh giá nội bộ (giấy phép từng ảnh khác nhau)
+# và các kết quả sinh ra từ chúng (bản sao ảnh, tờ so sánh). Tải lại bằng prototype/review/fetch*.ts
+prototype/review/originals/
+prototype/review/originals-cafe/
+prototype/review/out/
+prototype/review/work/

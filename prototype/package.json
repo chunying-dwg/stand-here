@@ -1,0 +1,12 @@
+{
+  "name": "stand-here-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Thử nghiệm trên máy tính: YOLO/Segmentation/Depth trên ảnh thật rồi nối vào Composition Engine. Không nằm trong app.",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@techstark/opencv-js": "^5.0.0-release.1",
+    "onnxruntime-node": "1.30.0",
+    "sharp": "^0.35.4"
+  }
+}

@@ -1,0 +1,15 @@
+# EAS Build dùng file này THAY cho .gitignore khi nó tồn tại.
+# Mục tiêu: chỉ tải lên phần cần để dựng app, không tải bộ ảnh/mô hình nghiên cứu.
+
+node_modules/
+.expo/
+dist/
+web-demo/dist/
+*.log
+.DS_Store
+
+# Nghiên cứu trên máy tính (hơn 1 GB: mô hình ONNX, ảnh mẫu, bộ đánh giá) — app không import.
+prototype/
+
+# Tài liệu thiết kế — không cần cho bản dựng.
+docs/

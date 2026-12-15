@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "StandHere",
+    "slug": "stand-here",
+    "version": "0.1.0",
+    "orientation": "default",
+    "platforms": ["ios", "android", "web"],
+    "plugins": [
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "StandHere dùng camera để phân tích cảnh và gợi ý chỗ đứng. Hình ảnh chỉ được xử lý trên máy, không gửi đi đâu.",
+          "recordAudioAndroid": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "savePhotosPermission": "StandHere lưu ảnh bạn vừa chụp vào thư viện ảnh. Ứng dụng không đọc các ảnh khác trong thư viện.",
+          "photosPermission": false,
+          "granularPermissions": [],
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": false
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.example.standhere"
+    },
+    "android": {
+      "package": "com.example.standhere",
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ],
+      "permissions": ["android.permission.CAMERA"]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8de391e4-2fe4-48cd-9574-64b52d632e45"
+      }
+    },
+    "owner": "chunying.du"
+  }
+}

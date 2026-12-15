@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "01-cafe",
+      "file": "originals-cafe/01-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Titanic cafe parisien.jpg",
+      "license": "Public domain",
+      "author": "Robert Welch",
+      "url": "https://commons.wikimedia.org/wiki/File:Titanic_cafe_parisien.jpg"
+    },
+    {
+      "id": "02-cafe",
+      "file": "originals-cafe/02-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Interior of the café in the opera house, T'bilisi, Georgia (Republic).jpg",
+      "license": "Public domain",
+      "author": "James Guthrie Harbord Collection",
+      "url": "https://commons.wikimedia.org/wiki/File:Interior_of_the_caf%C3%A9_in_the_opera_house,_T%27bilisi,_Georgia_(Republic).jpg"
+    },
+    {
+      "id": "04-cafe",
+      "file": "originals-cafe/04-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Happy Goat Coffee (35006899851).jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "Ross Dunn - Thanks for 13 million + views",
+      "url": "https://commons.wikimedia.org/wiki/File:Happy_Goat_Coffee_(35006899851).jpg"
+    },
+    {
+      "id": "05-cafe",
+      "file": "originals-cafe/05-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Happy Goat Coffee (35097840166).jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "Ross Dunn - Thanks for 13 million + views",
+      "url": "https://commons.wikimedia.org/wiki/File:Happy_Goat_Coffee_(35097840166).jpg"
+    },
+    {
+      "id": "06-cafe",
+      "file": "originals-cafe/06-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Jenny's Interior (2762355509).jpg",
+      "license": "CC BY 2.0",
+      "author": "Robert Taylor from Stirling, ON, Canada",
+      "url": "https://commons.wikimedia.org/wiki/File:Jenny%27s_Interior_(2762355509).jpg"
+    },
+    {
+      "id": "07-cafe",
+      "file": "originals-cafe/07-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "MPI 34231.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "CafeGeorgetown",
+      "url": "https://commons.wikimedia.org/wiki/File:MPI_34231.jpg"
+    },
+    {
+      "id": "08-cafe",
+      "file": "originals-cafe/08-cafe.jpg",
+      "kind": "scene",
+      "label": "nội thất quán cà phê",
+      "title": "Bella Via coffee and lunch counter - the food here is excellent (22484620157).jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "Ross Dunn",
+      "url": "https://commons.wikimedia.org/wiki/File:Bella_Via_coffee_and_lunch_counter_-_the_food_here_is_excellent_(22484620157).jpg"
+    },
+    {
+      "id": "09-cafe",
+      "file": "originals-cafe/09-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Một quán Cà phê trên đường Nguyễn Lương Bằng, thành phố Hải Dương, tỉnh Hải Dương.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Nguoivietbao",
+      "url": "https://commons.wikimedia.org/wiki/File:M%E1%BB%99t_qu%C3%A1n_C%C3%A0_ph%C3%AA_tr%C3%AAn_%C4%91%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_L%C6%B0%C6%A1ng_B%E1%BA%B1ng,_th%C3%A0nh_ph%E1%BB%91_H%E1%BA%A3i_D%C6%B0%C6%A1ng,_t%E1%BB%89nh_H%E1%BA%A3i_D%C6%B0%C6%A1ng.jpg"
+    },
+    {
+      "id": "10-cafe",
+      "file": "originals-cafe/10-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Cà phê phố cổ.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Khoitran1957",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_ph%E1%BB%91_c%E1%BB%95.jpg"
+    },
+    {
+      "id": "11-cafe",
+      "file": "originals-cafe/11-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Cà phê Phố, trà, mứt Tết 2018 nhà mệ.jpg",
+      "license": "Public domain",
+      "author": "Phương Huy ( thảo luận )",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_Ph%E1%BB%91,_tr%C3%A0,_m%E1%BB%A9t_T%E1%BA%BFt_2018_nh%C3%A0_m%E1%BB%87.jpg"
+    },
+    {
+      "id": "12-cafe",
+      "file": "originals-cafe/12-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Cà phê VinKoi ở Đông Hà, tết năm 2018 (5).jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Phương Huy",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_VinKoi_%E1%BB%9F_%C4%90%C3%B4ng_H%C3%A0,_t%E1%BA%BFt_n%C4%83m_2018_(5).jpg"
+    },
+    {
+      "id": "13-cafe",
+      "file": "originals-cafe/13-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Cà phê VinKoi ở Đông Hà, tết năm 2018 (6).jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Phương Huy",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_VinKoi_%E1%BB%9F_%C4%90%C3%B4ng_H%C3%A0,_t%E1%BA%BFt_n%C4%83m_2018_(6).jpg"
+    },
+    {
+      "id": "14-cafe",
+      "file": "originals-cafe/14-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Việt Nam",
+      "title": "Cafe in Vietnam.jpg",
+      "license": "CC0",
+      "author": "Timi-Ling",
+      "url": "https://commons.wikimedia.org/wiki/File:Cafe_in_Vietnam.jpg"
+    },
+    {
+      "id": "15-cafe",
+      "file": "originals-cafe/15-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "Hanoi - Vietnam - French Architecture.JPG",
+      "license": "CC BY-SA 3.0",
+      "author": "Adam Jones Adam63",
+      "url": "https://commons.wikimedia.org/wiki/File:Hanoi_-_Vietnam_-_French_Architecture.JPG"
+    },
+    {
+      "id": "16-cafe",
+      "file": "originals-cafe/16-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "Highlands Coffee Flag Tower Hanoi.jpg",
+      "license": "CC BY-SA 3.0",
+      "author": "Dragfyre",
+      "url": "https://commons.wikimedia.org/wiki/File:Highlands_Coffee_Flag_Tower_Hanoi.jpg"
+    },
+    {
+      "id": "17-cafe",
+      "file": "originals-cafe/17-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "Cafe, Dinh Tien Hoang street, Hanoi.jpg",
+      "license": "CC BY 2.0",
+      "author": "Nam-ho Park",
+      "url": "https://commons.wikimedia.org/wiki/File:Cafe,_Dinh_Tien_Hoang_street,_Hanoi.jpg"
+    },
+    {
+      "id": "18-cafe",
+      "file": "originals-cafe/18-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "HA NOI VIETNAM FEB 2012 (7013738617).jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "calflier001",
+      "url": "https://commons.wikimedia.org/wiki/File:HA_NOI_VIETNAM_FEB_2012_(7013738617).jpg"
+    },
+    {
+      "id": "19-cafe",
+      "file": "originals-cafe/19-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "Café Van Mieu - Hanoi, Vietnam - DSC04716.JPG",
+      "license": "CC0",
+      "author": "Daderot",
+      "url": "https://commons.wikimedia.org/wiki/File:Caf%C3%A9_Van_Mieu_-_Hanoi,_Vietnam_-_DSC04716.JPG"
+    },
+    {
+      "id": "20-cafe",
+      "file": "originals-cafe/20-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê ở Hà Nội",
+      "title": "Cà phê, Điện Biên Phủ, Hà Nội 002.JPG",
+      "license": "CC BY-SA 4.0",
+      "author": "Phan Minh Tuấn",
+      "url": "https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA,_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7,_H%C3%A0_N%E1%BB%99i_002.JPG"
+    },
+    {
+      "id": "21-cafe",
+      "file": "originals-cafe/21-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê (chung)",
+      "title": "Costumes, characters, etc. Coffee shop with gramophone LOC matpc.05627.jpg",
+      "license": "Public domain",
+      "author": "Matson Collection",
+      "url": "https://commons.wikimedia.org/wiki/File:Costumes,_characters,_etc._Coffee_shop_with_gramophone_LOC_matpc.05627.jpg"
+    },
+    {
+      "id": "23-cafe",
+      "file": "originals-cafe/23-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê (chung)",
+      "title": "Nature is beauty but when it comes to Rwanda.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Gisa Kevin (VAWMC)",
+      "url": "https://commons.wikimedia.org/wiki/File:Nature_is_beauty_but_when_it_comes_to_Rwanda.jpg"
+    },
+    {
+      "id": "24-cafe",
+      "file": "originals-cafe/24-cafe.jpg",
+      "kind": "scene",
+      "label": "quán cà phê (chung)",
+      "title": "Coffe shops.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Tariq Abu Alrob",
+      "url": "https://commons.wikimedia.org/wiki/File:Coffe_shops.jpg"
+    }
+  ]
+}
